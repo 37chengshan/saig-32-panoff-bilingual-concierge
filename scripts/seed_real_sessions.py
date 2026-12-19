@@ -9,7 +9,6 @@ import json
 import sys
 import time
 import urllib.request
-from pathlib import Path
 from typing import Any
 
 BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3052"

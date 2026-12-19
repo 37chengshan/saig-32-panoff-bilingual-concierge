@@ -2,14 +2,11 @@
 venv/
 .env
 __pycache__/
-*.pyc
-*.pyo
 .DS_Store
 *.log
 outputs/marked_uploads/
 outputs/topic_history.json
 
-# --- SAIG delivery git hygiene baseline ---
 node_modules/
 *.py[cod]
 .pytest_cache/
@@ -29,5 +26,5 @@ build/
 # Runtime-generated SQLite state (rebuilt from seed data on startup)
 data/knowledge_base.db
 
-# --- SAIG delivery git hygiene baseline ---
-*.sqlite*
+.coverage
+htmlcov/
