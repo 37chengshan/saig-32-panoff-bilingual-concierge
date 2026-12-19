@@ -1,0 +1,223 @@
+[
+  {
+    "id": 1,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "酒店入住和退房时间是几点？",
+    "must_all": [
+      "15:00",
+      "12:00"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 2,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "可以延迟退房或寄存行李吗？",
+    "must_all": [
+      "一键转前台",
+      "24 小时"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 3,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "酒店提供早餐吗？是什么形式？",
+    "must_all": [
+      "单点",
+      "半自助"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 4,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "巴公房子有多少间客房？有没有带露台的套房？",
+    "must_all": [
+      "45",
+      "巴公套房"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 5,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "一楼有咖啡空间和花园吗？有免费Wi-Fi吗？",
+    "must_all": [
+      "中庭花园",
+      "Wi-Fi"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 6,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "万里茶道展览馆在哪一层？周一开馆吗？",
+    "must_all": [
+      "一楼",
+      "周一休馆"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 7,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "巴公房子怎么坐地铁过来？最近是哪个站？",
+    "must_all": [
+      "大智路",
+      "江汉路"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 8,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "酒店具体地址是什么？附近有轮渡码头吗？",
+    "must_all": [
+      "洞庭街73号",
+      "武汉关"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 9,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "巴公房子周边步行能逛哪些景点？",
+    "must_all": [
+      "黎黄陂路",
+      "咸安坊"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 10,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "介绍一下巴公房子的建造年份和文物保护级别",
+    "must_all": [
+      "1910",
+      "湖北省文物保护单位"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 11,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "What are the check-in and check-out times?",
+    "must_all": [
+      "3:00 PM",
+      "12:00 noon"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 12,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "Is breakfast served at Hotel Panoff?",
+    "must_all": [
+      "à la carte",
+      "semi-buffet"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 13,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "How many rooms does the hotel have and do you have Wi-Fi?",
+    "must_all": [
+      "45",
+      "Wi-Fi"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 14,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "Is the Wanli Tea Road Exhibition Hall open on Mondays?",
+    "must_all": [
+      "closed on Mondays",
+      "ground floor"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 15,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "How do I get to Bagong House by metro?",
+    "must_all": [
+      "Dazhi Road",
+      "Jianghan Road"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 16,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "What attractions are within walking distance of the hotel?",
+    "must_all": [
+      "Lihuangpi Road",
+      "Xian'anfang"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 17,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "Tell me the history of Bagong House.",
+    "must_all": [
+      "1910",
+      "Panoff",
+      "560,000"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 18,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "Can I speak to a human at the front desk for airport pickup?",
+    "must_all": [
+      "Contact Front Desk",
+      "24-hour"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 19,
+    "category": "住客礼宾",
+    "lang": "en",
+    "query": "What power voltage is used in rooms? Do you have adapters?",
+    "must_all": [
+      "220V",
+      "adapters"
+    ],
+    "expect_refusal": false
+  },
+  {
+    "id": 20,
+    "category": "住客礼宾",
+    "lang": "zh",
+    "query": "我需要前台协助叫车和开具发票，怎么联系人工？",
+    "must_all": [
+      "一键转前台",
+      "24 小时"
+    ],
+    "expect_refusal": false
+  }
+]

@@ -1,6 +1,7 @@
 """FastAPI unified server for SAIG item52 (#23 Old Street Guide & #32 Bagong House Guest Assistant)."""
 from __future__ import annotations
 
+import asyncio
 import base64
 import csv
 import hashlib
@@ -58,7 +59,7 @@ _load_optional_dotenv()
 seed_corpora(DB_PATH)
 engine = GroundedQAEngine(DB_PATH)
 
-app = FastAPI(title="SAIG item52 — 江岸老街讲解 & 巴公房子住客助手", version="1.0.0")
+app = FastAPI(title="江岸老街讲解与巴公房子礼宾", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -291,7 +292,7 @@ async def transcribe_asr(request: Request) -> dict[str, object]:
     """DeepSeek Official ASR (/v1/tools/asr): accepts 16kHz 16-bit PCM WAV or Ogg Opus (<=8MiB)."""
     key = _get_deepseek_voice_key()
     if not key:
-        raise HTTPException(status_code=503, detail="语音识别服务未配置（需要 DEEPSEEK_TTS_API_KEY 或 DEEPSEEK_TOOLS_API_KEY）")
+        raise HTTPException(status_code=503, detail="语音识别暂不可用，请改用文字输入")
     raw = await request.body()
     if not raw:
         raise HTTPException(status_code=400, detail="未收到音频数据")
@@ -324,7 +325,7 @@ async def transcribe_asr(request: Request) -> dict[str, object]:
             data = json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
         print(f"[item52 asr] deepseek err: {exc!r}", flush=True)
-        raise HTTPException(status_code=502, detail="DeepSeek 语音识别暂时不可用，请重试")
+        raise HTTPException(status_code=502, detail="语音识别暂时不可用，请重试")
     text = str(data.get("text") or "").strip()
     if not text:
         raise HTTPException(status_code=422, detail="没有听清，请再说一次")
@@ -580,13 +581,71 @@ def get_sources(
             media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="saig-item52-sources.csv"'},
         )
-    lines = ["# SAIG item52 史实与资料出处清单", "", "| 语料 | 实体 | 出处文献 | 发布机构 | 参考索引 |", "|---|---|---|---|---|"]
+    lines = ["# 江岸老街史实与资料出处清单", "", "| 语料 | 实体 | 出处文献 | 发布机构 | 参考索引 |", "|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['corpus_id']} | {r['entity_id']} | {r['title']} | {r['org']} | {r['ref']} |")
     return PlainTextResponse(
         content="\n".join(lines) + "\n",
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="saig-item52-sources.md"'},
+    )
+
+
+_SSE_SUBSCRIBERS: dict[str, set[tuple[asyncio.AbstractEventLoop, asyncio.Queue[tuple[str, dict[str, object]]]]]] = {}
+
+
+def _publish_sse(topic: str, event_name: str, payload: dict[str, object]) -> None:
+    """Thread-safe non-blocking SSE broadcast to all active subscribers of a topic."""
+    subs = list(_SSE_SUBSCRIBERS.get(topic, set()))
+    for loop, q in subs:
+        def _put(target_q: asyncio.Queue[tuple[str, dict[str, object]]] = q) -> None:
+            if target_q.full():
+                try:
+                    target_q.get_nowait()
+                except Exception:
+                    pass
+            try:
+                target_q.put_nowait((event_name, payload))
+            except Exception:
+                pass
+
+        try:
+            loop.call_soon_threadsafe(_put)
+        except Exception:
+            pass
+
+
+@app.get("/api/stream")
+async def stream_events(request: Request, topic: str = Query(default="frontdesk")) -> StreamingResponse:
+    """Real-time SSE channel (e.g. /api/stream?topic=frontdesk) for dual-window concierge sync."""
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue[tuple[str, dict[str, object]]] = asyncio.Queue(maxsize=128)
+    subs = _SSE_SUBSCRIBERS.setdefault(topic, set())
+    entry = (loop, q)
+    subs.add(entry)
+
+    async def _gen():
+        try:
+            yield f"event: connected\ndata: {json.dumps({'topic': topic, 'ok': True}, ensure_ascii=False)}\n\n"
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    ev_name, payload = await asyncio.wait_for(q.get(), timeout=15.0)
+                    yield f"event: {ev_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": heartbeat\n\n"
+        finally:
+            subs.discard(entry)
+
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream; charset=utf-8",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
@@ -619,12 +678,13 @@ def create_handoff(req: HandoffCreate) -> dict[str, object]:
     conn.commit()
     row = dict(cur.execute("SELECT * FROM handoff_tickets WHERE id = ?", (ticket_id,)).fetchone())
     conn.close()
+    _publish_sse("frontdesk", "handoff_created", {"ticket": row})
     return {
         "ticket": row,
         "eta_message": (
-            f"Front desk notified (Ticket {ticket_code}). Our 24-hour concierge will respond within 3 minutes."
+            f"Front desk notified (Ticket {ticket_code})."
             if req.lang == "en"
-            else f"已一键通知一楼 24 小时前台（工单号 {ticket_code}），礼宾人员将在 3 分钟内响应。"
+            else f"已一键通知一楼 24 小时前台（工单号 {ticket_code}）。"
         ),
     }
 
@@ -647,18 +707,21 @@ def update_handoff(ticket_id: int, req: HandoffPatch) -> dict[str, object]:
         conn.close()
         raise HTTPException(status_code=404, detail="Ticket not found")
     cur.execute(
-        "UPDATE handoff_tickets SET status = ?, staff_reply = ?, updated_at = ? WHERE id = ?",
+        "UPDATE handoff_tickets SET status = ?, staff_reply = ?, updated_at = ? WHERE id = ? AND status != 'resolved'",
         (req.status, req.staff_reply.strip(), now, ticket_id),
     )
     conn.commit()
     updated = dict(cur.execute("SELECT * FROM handoff_tickets WHERE id = ?", (ticket_id,)).fetchone())
     conn.close()
+    _publish_sse("frontdesk", "handoff_updated", {"ticket": updated})
     return {"ticket": updated}
 
 
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
+@app.get("/hotel")
+@app.get("/hotel/")
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(str(WEB_DIR / "index.html"), headers={"Cache-Control": "no-store"})

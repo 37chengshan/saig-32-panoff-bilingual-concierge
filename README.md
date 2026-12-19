@@ -3,7 +3,7 @@
 
 住客可以用熟悉的语言查早餐和出行信息，遇到需要人处理的事，把问题留给前台并查看回复。
 
-[▶ 在线体验](https://heritage.citygenius.top/?mode=bagong_house) · [🏠 数命平台总站](https://hub.citygenius.top/) · ▶ 演示视频：待补
+[▶ 在线体验](https://hotel.citygenius.top/) · [🏠 数命平台总站](https://hub.citygenius.top/) · ▶ 演示视频：待补
 
 ## 对照赛题
 
@@ -32,6 +32,12 @@
 - 后端：FastAPI 处理提问、资料引用和 `/api/handoff` 工单，检索层结合分词和 TF-IDF 匹配。
 - 存储：JSON 酒店语料导入 SQLite，`knowledge_base.db` 还保留会话与工单。
 - 模型：OpenDesign 的 `deepseek-v4.1-flash-eco` 整理双语回答。DeepSeek 提供语音识别及合成，合成另支持 `gemini-3.8-flash-tts` 和 macOS 的 `say`。
+
+## 房态与工单复查
+
+输入“查看 405 房态”切换到示例楼层，点“转前台”，另一窗口打开 /hotel?lang=zh&page=tickets 即时收单；办结后回执同步更新。房型和入住状态为示例，并非酒店实时库存。独立包未注册演示重置接口。
+
+[住客 20 问报告](docs/住客20问.md) 使用 data/hotel_eval20.json 与独立服务。offline-eval 为离线检索实测，不代表在线模型或人工评分。
 
 ## 快速开始
 

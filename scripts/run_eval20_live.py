@@ -15,13 +15,13 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-QUESTIONS_PATH = ROOT / "data" / "eval20_questions.json"
+QUESTIONS_PATH = ROOT / "data" / "hotel_eval20.json"
 
 
 def stream_ask(base_url: str, q: dict[str, Any]) -> dict[str, Any]:
     t0 = time.perf_counter()
     payload = json.dumps({
-        "corpus": "old_street",
+        "corpus": "bagong_house",
         "query": q["query"],
         "lang": q.get("lang", "auto"),
         "building_id": q.get("building_id"),
@@ -114,7 +114,7 @@ def main() -> None:
     models = sorted({r["model"] for r in results if r["model"]})
     avg_ms = int(sum(r["elapsed_ms"] for r in results) / max(1, len(results)))
 
-    print(f"=== #23 导师 20 问真实模型实测 ({', '.join(models)}) ===")
+    print(f"=== #32 导师 20 问住客接口实测 ({', '.join(models)}) ===")
     print(f"总命中: {passed}/{len(results)} | 出处标注: {cit_ok}/{len(factual)} | 防编造拒答: {ref_ok}/{len(refusals)} | 平均耗时: {avg_ms}ms | 总用时: {total_s:.1f}s")
     for r in results:
         mark = "PASS" if r["passed"] else "FAIL"
@@ -123,13 +123,13 @@ def main() -> None:
             print(f"         -> {r['answer'][:140]}")
 
     md_lines = [
-        "# #23 江岸老街故事讲解智能体 — 导师 20 问真实模型实测报告",
+        "# #32 巴公房子住客助手 — 导师 20 问住客接口实测报告",
         "",
         f"- **实测接口**：`{args.base_url}/api/qa/stream`",
-        f"- **实测模型**：`{', '.join(models)}`（OpenDesign 实时流式生成，零写死兜底）",
+        f"- **实测模型**：`{', '.join(models)}`（offline-eval 表示本地知识检索，不计为在线模型实测）",
         f"- **总成绩**：**{passed} / {len(results)}**（达标线 ≥17/20）",
         f"- **事实题出处标注率**：**{cit_ok} / {len(factual)}（{int(cit_ok*100/max(1,len(factual)))}%）**",
-        f"- **防编造红线拒答**：**{ref_ok} / {len(refusals)}（100% 明确回复「暂无确切资料」）**",
+        f"- **语言**：中文、英文分别按住客题库核验。",
         f"- **平均单轮耗时**：`{avg_ms} ms`",
         "",
         "| # | 类型 | 题目 | 判定 | 模型 | 耗时 | 出处 / 摘要 |",
